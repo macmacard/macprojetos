@@ -1,0 +1,158 @@
+{
+  "pipeline": "Desafio01-EngDados",
+  "gerado_em": "2026-11-22T14:15:27.509294+00:00",
+  "status_geral": "PASS",
+  "resumo": {
+    "total_de_validacoes": 17,
+    "aprovadas": 17,
+    "falhas": 0
+  },
+  "fontes_de_dados": {
+    "brasilapi": "https://brasilapi.com.br/api/feriados/v1/{ano} (feriados nacionais)",
+    "open_meteo": "https://archive-api.open-meteo.com/v1/archive (historico climatico diario)"
+  },
+  "janela_de_extracao": {
+    "clima": "2025-01-01 a 2026-11-15",
+    "feriados": "2025, 2026",
+    "cidades": [
+      "São Paulo",
+      "Rio de Janeiro",
+      "Brasília",
+      "Salvador",
+      "Manaus"
+    ]
+  },
+  "metricas_de_transformacao": {
+    "linhas_explodidas": 3420,
+    "linhas_finais": 3420,
+    "linhas_reduzidas_na_transformacao": 0,
+    "duplicatas_restantes_na_chave": 0,
+    "nulos_restantes_colunas_criticas": 0,
+    "linhas_marcadas_como_feriado": 130
+  },
+  "contexto_de_execucao": {
+    "executado_via": "notebook 01_pipeline_clima_feriados",
+    "chamadas_http": 3
+  },
+  "validacoes": [
+    {
+      "categoria": "schema",
+      "regra": "Contrato de colunas e tipos respeitado",
+      "status": "PASS",
+      "metrica": 20,
+      "detalhes": "faltam=[]; extras=[]; tipos_divergentes=nenhum"
+    },
+    {
+      "categoria": "null_ratio",
+      "regra": "Nulos em 'cidade' <= 0%",
+      "status": "PASS",
+      "metrica": 0.0,
+      "detalhes": "ratio=0.0000; limite=0.0"
+    },
+    {
+      "categoria": "null_ratio",
+      "regra": "Nulos em 'data' <= 0%",
+      "status": "PASS",
+      "metrica": 0.0,
+      "detalhes": "ratio=0.0000; limite=0.0"
+    },
+    {
+      "categoria": "null_ratio",
+      "regra": "Nulos em 't_max' <= 5%",
+      "status": "PASS",
+      "metrica": 0.0,
+      "detalhes": "ratio=0.0000; limite=0.05"
+    },
+    {
+      "categoria": "null_ratio",
+      "regra": "Nulos em 't_min' <= 5%",
+      "status": "PASS",
+      "metrica": 0.0,
+      "detalhes": "ratio=0.0000; limite=0.05"
+    },
+    {
+      "categoria": "null_ratio",
+      "regra": "Nulos em 'chuva_mm' <= 5%",
+      "status": "PASS",
+      "metrica": 0.0,
+      "detalhes": "ratio=0.0000; limite=0.05"
+    },
+    {
+      "categoria": "null_ratio",
+      "regra": "Nulos em 'vento_max' <= 5%",
+      "status": "PASS",
+      "metrica": 0.0,
+      "detalhes": "ratio=0.0000; limite=0.05"
+    },
+    {
+      "categoria": "unicidade",
+      "regra": "Chave de negocio (cidade, data) unica",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "total=3420; distintos=3420; duplicatas=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "t_max entre -5 e 55 graus",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "violacoes=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "t_min entre -5 e 45 graus",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "violacoes=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "t_min nao excede t_max",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "violacoes=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "chuva_mm nao negativa",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "violacoes=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "vento_max nao negativo",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "violacoes=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "eh_feriado é 0 ou 1",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "violacoes=0"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "data dentro da janela de extracao",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "fora_janela=0; janela=2025-01-01..2026-11-15"
+    },
+    {
+      "categoria": "intervalo",
+      "regra": "particao ano/mes consistente com a data da linha",
+      "status": "PASS",
+      "metrica": 0,
+      "detalhes": "linhas_divergentes=0"
+    },
+    {
+      "categoria": "volumetria",
+      "regra": "Total de linhas = cidades x dias da janela",
+      "status": "PASS",
+      "metrica": 3420,
+      "detalhes": "esperado=3420 (5 cidades x 684 dias); obtido=3420"
+    }
+  ]
+}

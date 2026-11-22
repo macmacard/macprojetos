@@ -1,0 +1,11 @@
+# Segurança: credenciais locais NUNCA são versionadas
+.env
+
+# Artefatos Python transitórios
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Logs e temporários
+*.log
+tmp/

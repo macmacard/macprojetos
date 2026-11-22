@@ -1,0 +1,6 @@
+# Dependências do pipeline Desafio01-EngDados
+# Versões mínimas garantem reprodutibilidade exata do ambiente.
+
+requests>=2.31          # Cliente HTTP: chamadas às APIs (timeout, sessão, exceptions)
+python-dotenv>=1.0       # Carrega variáveis de ambiente do arquivo .env (sem commit de credenciais)
+duckdb>=1.1              # Motor SQL analítico embutido: UNNEST/EXPLODE, JOINs e escrita Parquet

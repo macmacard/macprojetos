@@ -1,0 +1,18 @@
+categoria,regra,status,metrica,detalhes
+schema,Contrato de colunas e tipos respeitado,PASS,20,faltam=[]; extras=[]; tipos_divergentes=nenhum
+null_ratio,Nulos em 'cidade' <= 0%,PASS,0.0,ratio=0.0000; limite=0.0
+null_ratio,Nulos em 'data' <= 0%,PASS,0.0,ratio=0.0000; limite=0.0
+null_ratio,Nulos em 't_max' <= 5%,PASS,0.0,ratio=0.0000; limite=0.05
+null_ratio,Nulos em 't_min' <= 5%,PASS,0.0,ratio=0.0000; limite=0.05
+null_ratio,Nulos em 'chuva_mm' <= 5%,PASS,0.0,ratio=0.0000; limite=0.05
+null_ratio,Nulos em 'vento_max' <= 5%,PASS,0.0,ratio=0.0000; limite=0.05
+unicidade,"Chave de negocio (cidade, data) unica",PASS,0,total=3420; distintos=3420; duplicatas=0
+intervalo,t_max entre -5 e 55 graus,PASS,0,violacoes=0
+intervalo,t_min entre -5 e 45 graus,PASS,0,violacoes=0
+intervalo,t_min nao excede t_max,PASS,0,violacoes=0
+intervalo,chuva_mm nao negativa,PASS,0,violacoes=0
+intervalo,vento_max nao negativo,PASS,0,violacoes=0
+intervalo,eh_feriado é 0 ou 1,PASS,0,violacoes=0
+intervalo,data dentro da janela de extracao,PASS,0,fora_janela=0; janela=2025-01-01..2026-11-15
+intervalo,particao ano/mes consistente com a data da linha,PASS,0,linhas_divergentes=0
+volumetria,Total de linhas = cidades x dias da janela,PASS,3420,esperado=3420 (5 cidades x 684 dias); obtido=3420
