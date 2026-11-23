@@ -190,7 +190,36 @@ echo $?                # 0 = sucesso (17/17 PASS)
 | Qualidade Técnica (SQL) | UNNEST, window functions, QUALIFY, JOIN — transformações 100% em SQL |
 | Robustez | rate-limiting, backoff+jitter, classificação de erros, timeout, fail-fast |
 | Governança | contrato de schema, 17 validações, relatório JSON/CSV, payload bruto auditável |
+| Visualização | dashboard AI/BI (15 visuais + filtros) criado a partir dos dados tratados |
 
 **Materiais de apoio:** notebook `01_pipeline_clima_feriados` (execução comentada,
-célula a célula, com o porquê de cada comando) e notebook `02_apresentacao_instrutor`
-(esta apresentação, executável, com evidências lidas do dataset final).
+célula a célula, com o porquê de cada comando), notebook `02_apresentacao_instrutor`
+(esta apresentação, executável, com evidências lidas do dataset final),
+dashboard AI/BI `Clima x Feriados Dashboard.lvdash.json` e sua imagem em
+`docs/dashboard_clima_feriados.png`.
+
+---
+
+## Slide 12 · Bônus — Dashboard AI/BI sobre os dados tratados
+
+![Dashboard Clima x Feriados](docs/dashboard_clima_feriados.png)
+
+**Este dashboard é a etapa final do pipeline: visualização dos dados já tratados.**
+
+Fluxo: Parquet final (validado, 17/17 PASS) → tabela Unity Catalog
+`workspace.default.clima_feriados` → *metric view* (7 dimensões, 11 medidas) → 15 visuais.
+
+* **KPIs**: 3.420 registros (5 cidades × 684 dias), 130 em feriado nacional,
+  14,3 mil mm de chuva acumulada;
+* **Temperatura média por mês/cidade** e **heatmap cidade × mês** — da `temperatura_media` (T5);
+* **Chuva acumulada e participação mensal por cidade** — `SUM(chuva_mm)` sobre a base
+  deduplicada (T3); Manaus lidera com ~4.679 mm;
+* **Feriados com mais registros de chuva** — resultado direto do JOIN clima × feriados (T4);
+* **Categorias térmica/de chuva** — colunas derivadas no enriquecimento (T5);
+* **Top 10 feriados mais quentes** — recorde: Nossa Senhora Aparecida/Manaus, 34,8 °C;
+* **Filtros interativos** de cidade, período e categoria de chuva cruzam todos os visuais.
+
+**Por que importa:** como o dashboard consome a camada tratada, cada visual carrega as
+garantias do pipeline — `(cidade, data)` único, 0% nulos críticos, tipos padronizados
+e volumetria conferida. É a demonstração de que o dataset final está pronto para consumo
+por analistas e ferramentas de BI.
