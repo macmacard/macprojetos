@@ -4,7 +4,8 @@
 Pipeline **resiliente** de extração, transformação e disponibilização de dados em
 **Python + SQL (DuckDB)**, consumindo **duas APIs públicas de domínios distintos**
 e entregando uma camada final em **Parquet (Snappy) particionada por ano/mês**, com
-**validações automatizadas de data quality** e **relatório de auditoria**.
+**validações automatizadas de data quality**, **relatório de auditoria** e
+**dashboard AI/BI** com visuais interativos.
 
 ---
 
@@ -145,6 +146,7 @@ Desafio01-EngDados/
 ├── .env.example             # modelo de variáveis de ambiente (sem credenciais)
 ├── .gitignore               # exclui .env (segurança) e artefatos transitórios
 ├── APRESENTACAO.md          # apresentação em slides (markdown)
+├── Clima x Feriados Dashboard.lvdash.json  # dashboard AI/BI (KPIs, tendências, filtros)
 └── README.md
 ```
 
@@ -164,3 +166,29 @@ Desafio01-EngDados/
 
 Última execução: **3.420 linhas** = 5 cidades × 684 dias (2025-01-01 a 2026-11-15),
 130 linhas marcadas como feriado nacional, 0 duplicatas, 0 nulos nas colunas críticas.
+
+---
+
+## 8. Dashboard AI/BI (visualização)
+
+O dataset final também está materializado como tabela Unity Catalog
+`workspace.default.clima_feriados` (3.420 linhas × 20 colunas — mesma volumetria
+validada pelo DQ) e consumido por um **dashboard AI/BI**
+(`Clima x Feriados Dashboard.lvdash.json`, neste diretório), com 15 visuais:
+
+* **KPIs**: 3.420 registros (cidade × dia), 5 cidades, 130 registros em feriado
+  nacional, 14,3 mil mm de chuva acumulada;
+* **Temperatura média por mês e cidade** (linha) e **heatmap cidade × mês**;
+* **Chuva acumulada por cidade** (Manaus lidera, ~4.679 mm) e **participação
+  mensal por cidade** (área 100%);
+* **Feriados com mais registros de chuva** (Carnaval lidera, 16) e
+  **distribuição por categoria térmica**;
+* **Top 10 feriados mais quentes** (recorde: Nossa Senhora Aparecida/Manaus,
+  34,8 °C) e **amplitude térmica média por cidade**;
+* **Filtros interativos** de cidade, período e categoria de chuva — cruzam
+  automaticamente todos os visuais.
+
+Os visuais leem uma *metric view* (7 dimensões, 11 medidas) sobre a tabela,
+garantindo agregações consistentes entre widgets. Para recriar: no Databricks,
+importe o arquivo `.lvdash.json` (Workspace → Import) ou abra-o no editor de
+dashboards com o warehouse padrão.
