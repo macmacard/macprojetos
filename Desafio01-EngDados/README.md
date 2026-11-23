@@ -147,6 +147,7 @@ Desafio01-EngDados/
 ├── .gitignore               # exclui .env (segurança) e artefatos transitórios
 ├── APRESENTACAO.md          # apresentação em slides (markdown)
 ├── Clima x Feriados Dashboard.lvdash.json  # dashboard AI/BI (KPIs, tendências, filtros)
+├── docs/                      # dashboard_clima_feriados.png (imagem do dashboard)
 └── README.md
 ```
 
@@ -170,6 +171,11 @@ Desafio01-EngDados/
 ---
 
 ## 8. Dashboard AI/BI (visualização)
+
+![Dashboard Clima x Feriados — Visão Geral](docs/dashboard_clima_feriados.png)
+
+*Figura: visão geral do dashboard AI/BI "Clima x Feriados" — KPIs, tendências de
+temperatura/chuva, heatmap, categorias e Top 10 feriados mais quentes*
 
 O dataset final também está materializado como tabela Unity Catalog
 `workspace.default.clima_feriados` (3.420 linhas × 20 colunas — mesma volumetria
