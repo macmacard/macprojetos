@@ -1,0 +1,992 @@
+{
+  "datasets": [
+    {
+      "name": "clima",
+      "displayName": "Clima × Feriados (metric view)",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.clima_feriados",
+        "dimensions": [
+          {
+            "name": "Cidade",
+            "expr": "cidade"
+          },
+          {
+            "name": "UF",
+            "expr": "uf"
+          },
+          {
+            "name": "Regiao",
+            "expr": "regiao"
+          },
+          {
+            "name": "Data",
+            "expr": "data"
+          },
+          {
+            "name": "Categoria Chuva",
+            "expr": "categoria_chuva"
+          },
+          {
+            "name": "Categoria Termica",
+            "expr": "categoria_termica"
+          },
+          {
+            "name": "Nome Feriado",
+            "expr": "nome_feriado"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Registros",
+            "expr": "COUNT(*)"
+          },
+          {
+            "name": "Cidades Monitoradas",
+            "expr": "COUNT(DISTINCT cidade)"
+          },
+          {
+            "name": "Chuva Total (mm)",
+            "expr": "SUM(chuva_mm)"
+          },
+          {
+            "name": "Temperatura Media",
+            "expr": "AVG(temperatura_media)"
+          },
+          {
+            "name": "Temperatura Maxima",
+            "expr": "MAX(t_max)"
+          },
+          {
+            "name": "Temperatura Minima",
+            "expr": "MIN(t_min)"
+          },
+          {
+            "name": "Amplitude Media",
+            "expr": "AVG(amplitude_termica)"
+          },
+          {
+            "name": "Vento Maximo",
+            "expr": "MAX(vento_max)"
+          },
+          {
+            "name": "Dias com Chuva",
+            "expr": "SUM(CASE WHEN chuva_mm > 0 THEN 1 ELSE 0 END)"
+          },
+          {
+            "name": "Registros em Feriado",
+            "expr": "SUM(eh_feriado)"
+          },
+          {
+            "name": "Registros Chuvosos em Feriado",
+            "expr": "SUM(CASE WHEN eh_feriado = 1 AND chuva_mm > 0 THEN 1 ELSE 0 END)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "feriados_quentes",
+      "displayName": "Top 10 feriados mais quentes",
+      "queryLines": [
+        "SELECT data, nome_feriado, cidade, t_max, chuva_mm, categoria_termica\n",
+        "FROM workspace.default.clima_feriados\n",
+        "WHERE eh_feriado = 1\n",
+        "ORDER BY t_max DESC\n",
+        "LIMIT 10"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "visao_geral",
+      "displayName": "Visão Geral",
+      "layout": [
+        {
+          "widget": {
+            "name": "counter_registros",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "registros",
+                      "expression": "MEASURE(`Registros`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Registros (cidade × dia)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "registros",
+                  "displayName": "Registros",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_cidades",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "cidades",
+                      "expression": "MEASURE(`Cidades Monitoradas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Cidades monitoradas",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "cidades",
+                  "displayName": "Cidades",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_feriados",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "feriados",
+                      "expression": "MEASURE(`Registros em Feriado`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Registros em feriado nacional",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "feriados",
+                  "displayName": "Feriados",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_chuva",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "chuva",
+                      "expression": "MEASURE(`Chuva Total (mm)`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Chuva acumulada (mm)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "chuva",
+                  "displayName": "Chuva total",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "line_temp_mensal",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "DATE_TRUNC('MONTH', `Data`)"
+                    },
+                    {
+                      "name": "temp_media",
+                      "expression": "MEASURE(`Temperatura Media`)"
+                    },
+                    {
+                      "name": "cidade",
+                      "expression": "`Cidade`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Temperatura média por mês e cidade",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mês",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "temp_media",
+                  "displayName": "Temp. média (°C)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "cidade",
+                  "displayName": "Cidade",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_chuva_cidade",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "cidade",
+                      "expression": "`Cidade`"
+                    },
+                    {
+                      "name": "chuva",
+                      "expression": "MEASURE(`Chuva Total (mm)`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Chuva acumulada por cidade",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "cidade",
+                  "displayName": "Cidade",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 5
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "chuva"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "chuva",
+                  "displayName": "Chuva (mm)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "heatmap_temp",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "DATE_TRUNC('MONTH', `Data`)"
+                    },
+                    {
+                      "name": "cidade",
+                      "expression": "`Cidade`"
+                    },
+                    {
+                      "name": "temp_media",
+                      "expression": "MEASURE(`Temperatura Media`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "frame": {
+                "title": "Temperatura média: cidade × mês (°C)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mês",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "cidade",
+                  "displayName": "Cidade",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "temp_media",
+                  "displayName": "Temp. média (°C)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_feriados_chuva",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "nome_feriado",
+                      "expression": "`Nome Feriado`"
+                    },
+                    {
+                      "name": "chuvosos",
+                      "expression": "MEASURE(`Registros Chuvosos em Feriado`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Feriados com mais registros de chuva",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "nome_feriado",
+                  "displayName": "Feriado",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "chuvosos"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "chuvosos",
+                  "displayName": "Cidades com chuva",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_categorias",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`Categoria Termica`"
+                    },
+                    {
+                      "name": "registros",
+                      "expression": "MEASURE(`Registros`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Dias por categoria térmica",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "registros",
+                  "displayName": "Registros",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "categoria",
+                  "displayName": "Categoria",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "area_chuva_participacao",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "DATE_TRUNC('MONTH', `Data`)"
+                    },
+                    {
+                      "name": "chuva",
+                      "expression": "MEASURE(`Chuva Total (mm)`)"
+                    },
+                    {
+                      "name": "cidade",
+                      "expression": "`Cidade`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "area",
+              "frame": {
+                "title": "Participação das cidades na chuva mensal (%)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mês",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "chuva",
+                  "displayName": "Chuva (mm)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "cidade",
+                  "displayName": "Cidade",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "mark": {
+                "layout": "percent-stack"
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 15,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "table_feriados_quentes",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "feriados_quentes",
+                  "fields": [
+                    {
+                      "name": "data",
+                      "expression": "`data`"
+                    },
+                    {
+                      "name": "nome_feriado",
+                      "expression": "`nome_feriado`"
+                    },
+                    {
+                      "name": "cidade",
+                      "expression": "`cidade`"
+                    },
+                    {
+                      "name": "t_max",
+                      "expression": "`t_max`"
+                    },
+                    {
+                      "name": "chuva_mm",
+                      "expression": "`chuva_mm`"
+                    },
+                    {
+                      "name": "categoria_termica",
+                      "expression": "`categoria_termica`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Top 10 feriados mais quentes",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "data",
+                    "displayName": "Data"
+                  },
+                  {
+                    "fieldName": "nome_feriado",
+                    "displayName": "Feriado"
+                  },
+                  {
+                    "fieldName": "cidade",
+                    "displayName": "Cidade"
+                  },
+                  {
+                    "fieldName": "t_max",
+                    "displayName": "T. máx (°C)"
+                  },
+                  {
+                    "fieldName": "chuva_mm",
+                    "displayName": "Chuva (mm)"
+                  },
+                  {
+                    "fieldName": "categoria_termica",
+                    "displayName": "Categoria"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 21,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_amplitude_cidade",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "cidade",
+                      "expression": "`Cidade`"
+                    },
+                    {
+                      "name": "amplitude",
+                      "expression": "MEASURE(`Amplitude Media`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Amplitude térmica média por cidade (°C)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "cidade",
+                  "displayName": "Cidade",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 5
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "amplitude"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "amplitude",
+                  "displayName": "Amplitude média (°C)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 21,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_cidade",
+            "queries": [
+              {
+                "name": "filter_domain",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "cidade",
+                      "expression": "`Cidade`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Cidade",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "cidade",
+                    "queryName": "filter_domain",
+                    "displayName": "Cidade"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 27,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_periodo",
+            "queries": [
+              {
+                "name": "filter_domain",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "data",
+                      "expression": "`Data`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "frame": {
+                "title": "Período",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "data",
+                    "queryName": "filter_domain",
+                    "displayName": "Período"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 27,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_categoria_chuva",
+            "queries": [
+              {
+                "name": "filter_domain",
+                "query": {
+                  "datasetName": "clima",
+                  "fields": [
+                    {
+                      "name": "categoria_chuva",
+                      "expression": "`Categoria Chuva`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Categoria de chuva",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "categoria_chuva",
+                    "queryName": "filter_domain",
+                    "displayName": "Categoria de chuva"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 27,
+            "width": 4,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}
