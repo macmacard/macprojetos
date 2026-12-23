@@ -301,3 +301,82 @@ Para quem desejar aprofundar a implementação, são propostas as seguintes melh
 ## 🎯 Objetivo final
 
 Construir um assistente capaz de responder às dúvidas dos colaboradores sobre viagens corporativas e reembolsos de forma contextualizada, fundamentada e confiável, utilizando uma arquitetura RAG implementada com LangGraph e um banco de dados vetorial.
+
+---
+
+## Implementação entregue
+
+Esta pasta contém uma implementação de referência em Python.
+
+### Arquitetura
+
+```text
+Pergunta
+  -> nó retrieve: embedding da pergunta e busca Top-K no ChromaDB
+  -> nó rerank: reordenação simples por termos em comum
+  -> nó generate: resposta exclusiva com o contexto recuperado
+```
+
+- **Indexação:** `src/indexing.py` lê os arquivos de `chunks/`, extrai `chunk_id`, `title` e `source`, gera embeddings e persiste o texto original no ChromaDB.
+- **Embedding:** `text-embedding-3-small` da OpenAI, escolhido por boa qualidade semântica e baixo custo para uma base pequena.
+- **Banco vetorial:** ChromaDB persistido localmente, escolhido por simplicidade, reprodução local e ausência de infraestrutura externa.
+- **Busca:** busca por similaridade de cosseno com Top-K configurável por `TOP_K` ou `--top-k`.
+- **Reranking:** implementação leve baseada em termos em comum. Pode ser substituída por cross-encoder em uma evolução.
+- **Geração:** `gpt-4o-mini` com temperatura zero e prompt que proíbe o uso de conhecimento externo.
+- **Ausência de contexto:** o fluxo possui resposta segura definida no módulo de geração.
+- **LangGraph:** `src/graph.py` compartilha `question`, `documents` e `answer` entre os nós `retrieve`, `rerank` e `generate`.
+
+RAG combina recuperação com geração: a busca encontra as regras relevantes e o modelo só recebe esse contexto. Isso reduz alucinações em relação a uma resposta baseada apenas no conhecimento pré-treinado. A solução continua limitada pelo conteúdo dos 15 chunks, pela qualidade da recuperação e pela ausência de atualização automática da política.
+
+### Instalação
+
+```bash
+cd assistente-corporativo
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edite `.env` e informe `OPENAI_API_KEY`. Para recriar o índice:
+
+```bash
+python -m src.cli --reindex "Qual é o limite diário de alimentação?"
+```
+
+Na primeira execução sem `--reindex`, o índice é criado automaticamente. Para perguntas interativas:
+
+```bash
+python -m src.cli
+```
+
+Argumentos úteis:
+
+```bash
+python -m src.cli --top-k 3 "Qual é o prazo para prestar contas?"
+python -m src.cli --top-k 7 "Como funciona o adiantamento?"
+```
+
+### Testes
+
+Os testes unitários cobrem leitura e metadados dos chunks, reranking, geração sem contexto e passagem do contexto ao modelo:
+
+```bash
+python -m pytest -q
+```
+
+Os nove cenários do desafio devem ser executados com Top-K suficiente para recuperar os chunks esperados. Um roteiro recomendado é:
+
+| Pergunta | Chunk esperado |
+|---|---|
+| Limite diário de alimentação | 006 |
+| Prazo após retorno na segunda-feira | 010 |
+| Limites de hospedagem e alimentação | 005 e 006 |
+| Passagem executiva em voo longo | 004 |
+| Adiantamento sobre R$ 4.000 | 012 |
+| Adiantamento de R$ 3.000 e gasto de R$ 2.400 | 013 |
+| Acompanhante na viagem | nenhum |
+| Viagem emergencial amanhã | 014 |
+| Prazos de análise e pagamento | 011 |
+
+Para cada execução, registre a pergunta, os IDs retornados, a resposta e uma avaliação de aderência. É necessário testar também respostas negativas para garantir que o sistema não informe conhecimento externo.
