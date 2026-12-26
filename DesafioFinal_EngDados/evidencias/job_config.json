@@ -1,0 +1,132 @@
+{
+  "name": "DesafioFinal_EngDados - Pipeline Medalhao IBGE Censo",
+  "timeout_seconds": 3600,
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "ingestao_api",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/cardosoamelia2001@gmail.com/DesafioFinal_EngDados/01_ingestao_api",
+        "base_parameters": {
+          "uf_filtro": "{{job.parameters.uf_filtro}}",
+          "modo_carga": "{{job.parameters.modo_carga}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "bronze",
+      "depends_on": [
+        {
+          "task_key": "ingestao_api"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/cardosoamelia2001@gmail.com/DesafioFinal_EngDados/02_bronze",
+        "base_parameters": {
+          "uf_filtro": "{{job.parameters.uf_filtro}}",
+          "modo_carga": "{{job.parameters.modo_carga}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver",
+      "depends_on": [
+        {
+          "task_key": "bronze"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/cardosoamelia2001@gmail.com/DesafioFinal_EngDados/03_silver",
+        "base_parameters": {
+          "uf_filtro": "{{job.parameters.uf_filtro}}",
+          "modo_carga": "{{job.parameters.modo_carga}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold",
+      "depends_on": [
+        {
+          "task_key": "silver"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/cardosoamelia2001@gmail.com/DesafioFinal_EngDados/04_gold",
+        "base_parameters": {
+          "uf_filtro": "{{job.parameters.uf_filtro}}",
+          "modo_carga": "{{job.parameters.modo_carga}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "analise_negocio",
+      "depends_on": [
+        {
+          "task_key": "gold"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/cardosoamelia2001@gmail.com/DesafioFinal_EngDados/05_analise_negocio",
+        "base_parameters": {
+          "uf_filtro": "{{job.parameters.uf_filtro}}",
+          "modo_carga": "{{job.parameters.modo_carga}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "governanca_delta",
+      "depends_on": [
+        {
+          "task_key": "gold"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/cardosoamelia2001@gmail.com/DesafioFinal_EngDados/06_governanca_delta",
+        "base_parameters": {
+          "uf_filtro": "{{job.parameters.uf_filtro}}",
+          "modo_carga": "{{job.parameters.modo_carga}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    }
+  ],
+  "parameters": [
+    {
+      "name": "uf_filtro",
+      "default": "all"
+    },
+    {
+      "name": "modo_carga",
+      "default": "incremental"
+    }
+  ]
+}
