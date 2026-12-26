@@ -70,13 +70,14 @@ APIs IBGE (HTTPS)
 
 ```
 DesafioFinal_EngDados/
-├── 00_config_utils.py         # Widgets, constantes UC, http_get resiliente, landing helpers (modularização via %run)
-├── 01_ingestao_api.py         # Extração IBGE → JSONs no Volume (entidade + partição ano/mês/dia)
-├── 02_bronze.py               # Volume → Delta Bronze (fidelidade + auditoria) e validações
-├── 03_silver.py               # Tipagem, desaninhamento, dedup, DQ e MERGE incremental (idempotente)
-├── 04_gold.py                 # Modelo estrela (dim/fato) + agregados de alta performance
-├── 05_analise_negocio.py      # 5 perguntas de negócio respondidas com Spark SQL
-├── 06_governanca_delta.py     # Time Travel, DESCRIBE HISTORY, OPTIMIZE/ZORDER, VACUUM
+├── notebooks/
+│   ├── 00_config_utils.py         # Widgets, constantes UC, http_get resiliente, landing helpers (modularização via %run)
+│   ├── 01_ingestao_api.py         # Extração IBGE → JSONs no Volume (entidade + partição ano/mês/dia)
+│   ├── 02_bronze.py               # Volume → Delta Bronze (fidelidade + auditoria) e validações
+│   ├── 03_silver.py               # Tipagem, desaninhamento, dedup, DQ e MERGE incremental (idempotente)
+│   ├── 04_gold.py                 # Modelo estrela (dim/fato) + agregados de alta performance
+│   ├── 05_analise_negocio.py      # 5 perguntas de negócio respondidas com Spark SQL
+│   └── 06_governanca_delta.py     # Time Travel, DESCRIBE HISTORY, OPTIMIZE/ZORDER, VACUUM
 ├── Censo Demografico Brasil.lvdash.json   # Dashboard AI/BI publicado sobre a camada Gold
 ├── Apresentacao_DesafioFinal_EngDados.pdf # Apresentação em PDF com o resumo da entrega
 ├── README.md                  # este documento
