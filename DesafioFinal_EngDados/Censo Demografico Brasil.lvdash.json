@@ -1,0 +1,1204 @@
+{
+  "datasets": [
+    {
+      "name": "kpis",
+      "displayName": "KPIs Censo (fato)",
+      "config": {
+        "version": "1.1",
+        "source": "fasttrack3.gold.fato_populacao_censo",
+        "dimensions": [
+          {
+            "name": "Ano",
+            "expr": "ano_censo"
+          }
+        ],
+        "measures": [
+          {
+            "name": "População",
+            "expr": "SUM(populacao)"
+          },
+          {
+            "name": "População Urbana",
+            "expr": "SUM(populacao_urbana)"
+          },
+          {
+            "name": "População Rural",
+            "expr": "SUM(populacao_rural)"
+          },
+          {
+            "name": "Qtd Municípios",
+            "expr": "COUNT(DISTINCT id_municipio)"
+          },
+          {
+            "name": "Pct Urbana 2022",
+            "expr": "(SUM(populacao_urbana) FILTER (WHERE ano_censo = 2022)) / (SUM(populacao) FILTER (WHERE ano_censo = 2022))"
+          },
+          {
+            "name": "População 2022",
+            "expr": "SUM(populacao) FILTER (WHERE ano_censo = 2022)"
+          },
+          {
+            "name": "Crescimento Populacional",
+            "expr": "((SUM(populacao) FILTER (WHERE ano_censo = 2022)) - (SUM(populacao) FILTER (WHERE ano_censo = 2010))) / (SUM(populacao) FILTER (WHERE ano_censo = 2010))"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ranking",
+      "displayName": "Ranking Municípios 2022",
+      "queryLines": [
+        "SELECT nome_municipio, sigla_uf, nome_regiao, populacao, densidade_demografica, ranking_nacional, ranking_uf\n",
+        "FROM fasttrack3.gold.agg_ranking_municipios_2022\n",
+        "WHERE ranking_nacional <= 10"
+      ]
+    },
+    {
+      "name": "faixas",
+      "displayName": "Faixas Populacionais",
+      "config": {
+        "version": "1.1",
+        "source": "fasttrack3.gold.agg_faixa_populacional_2022",
+        "dimensions": [
+          {
+            "name": "Faixa",
+            "expr": "faixa_populacional"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Qtd Municípios",
+            "expr": "SUM(qtd_municipios)"
+          },
+          {
+            "name": "População Total",
+            "expr": "SUM(populacao_total)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uf_censo",
+      "displayName": "População por UF e Censo",
+      "config": {
+        "version": "1.1",
+        "source": "fasttrack3.gold.agg_populacao_uf_censo",
+        "dimensions": [
+          {
+            "name": "UF",
+            "expr": "sigla_uf"
+          },
+          {
+            "name": "Nome UF",
+            "expr": "nome_uf"
+          },
+          {
+            "name": "Região",
+            "expr": "nome_regiao"
+          },
+          {
+            "name": "Ano",
+            "expr": "ano_censo"
+          }
+        ],
+        "measures": [
+          {
+            "name": "População",
+            "expr": "SUM(populacao)"
+          },
+          {
+            "name": "Pct Urbana",
+            "expr": "SUM(populacao_urbana) / SUM(populacao) * 100"
+          },
+          {
+            "name": "População Urbana",
+            "expr": "SUM(populacao_urbana)"
+          },
+          {
+            "name": "População Rural",
+            "expr": "SUM(populacao_rural)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crescimento",
+      "displayName": "Crescimento Populacional",
+      "config": {
+        "version": "1.1",
+        "source": "fasttrack3.gold.agg_crescimento_populacional",
+        "dimensions": [
+          {
+            "name": "Nível",
+            "expr": "nivel"
+          },
+          {
+            "name": "Território",
+            "expr": "nome_teritorio"
+          },
+          {
+            "name": "Região",
+            "expr": "nome_regiao"
+          }
+        ],
+        "measures": [
+          {
+            "name": "População 2010",
+            "expr": "SUM(populacao_2010)"
+          },
+          {
+            "name": "População 2022",
+            "expr": "SUM(populacao_2022)"
+          },
+          {
+            "name": "Variação Absoluta",
+            "expr": "SUM(variacao_absoluta)"
+          },
+          {
+            "name": "Variação Percentual",
+            "expr": "SUM(variacao_percentual)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top_densidade",
+      "displayName": "Top Densidade Demográfica",
+      "queryLines": [
+        "SELECT nome_municipio, sigla_uf, nome_regiao, area_km2, populacao, densidade_demografica\n",
+        "FROM fasttrack3.gold.agg_ranking_municipios_2022\n",
+        "ORDER BY densidade_demografica DESC\n",
+        "LIMIT 10"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "panorama",
+      "displayName": "Panorama Nacional",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title_panorama",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Panorama Nacional — Censo Demográfico IBGE\n",
+                "\n",
+                "KPIs e visões analíticas sobre a **camada Gold** (`fasttrack3.gold`). Os filtros globais **Região** e **UF** recortam os gráficos e tabelas.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pop_2022",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "pop_2022",
+                      "expression": "MEASURE(`População 2022`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "População do Brasil (2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "pop_2022",
+                  "displayName": "População (2022)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pct_urbana",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "pct_urbana",
+                      "expression": "MEASURE(`Pct Urbana 2022`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "População Urbana (2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_urbana",
+                  "displayName": "% urbana",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_municipios",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "qtd_municipios",
+                      "expression": "MEASURE(`Qtd Municípios`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Municípios Brasileiros",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "qtd_municipios",
+                  "displayName": "Municípios",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_crescimento",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "crescimento",
+                      "expression": "MEASURE(`Crescimento Populacional`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Crescimento Populacional 2010→2022",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "crescimento",
+                  "displayName": "Crescimento",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_top10",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "ranking",
+                  "fields": [
+                    {
+                      "name": "municipio",
+                      "expression": "`nome_municipio`"
+                    },
+                    {
+                      "name": "uf",
+                      "expression": "`sigla_uf`"
+                    },
+                    {
+                      "name": "populacao",
+                      "expression": "SUM(`populacao`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Top 10 municípios mais populosos (2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "municipio",
+                  "displayName": "Município",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "populacao"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "populacao",
+                  "displayName": "População",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "extra": [
+                {
+                  "fieldName": "uf",
+                  "displayName": "UF"
+                }
+              ],
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_urbano_rural",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`Ano`"
+                    },
+                    {
+                      "name": "urbana",
+                      "expression": "MEASURE(`População Urbana`)"
+                    },
+                    {
+                      "name": "rural",
+                      "expression": "MEASURE(`População Rural`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "População urbana × rural do Brasil (2010 → 2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Censo",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "urbana",
+                      "displayName": "Urbana"
+                    },
+                    {
+                      "fieldName": "rural",
+                      "displayName": "Rural"
+                    }
+                  ]
+                }
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_faixas",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "faixas",
+                  "fields": [
+                    {
+                      "name": "faixa",
+                      "expression": "`Faixa`"
+                    },
+                    {
+                      "name": "qtd",
+                      "expression": "MEASURE(`Qtd Municípios`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Municípios por faixa populacional (2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "qtd",
+                  "displayName": "Municípios",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "faixa",
+                  "displayName": "Faixa",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_crescimento_regiao",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "crescimento",
+                  "fields": [
+                    {
+                      "name": "territorio",
+                      "expression": "`Território`"
+                    },
+                    {
+                      "name": "varpct",
+                      "expression": "MEASURE(`Variação Percentual`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Nível` IN ('regiao')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Crescimento populacional por região (2010→2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "territorio",
+                  "displayName": "Região",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "varpct"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "varpct",
+                  "displayName": "Variação",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "urbanizacao",
+      "displayName": "Urbanização e UFs",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title_uf",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Urbanização por UF e Detalhamento do Crescimento\n",
+                "\n",
+                "Grau de urbanização (2022), crescimento populacional por UF (2010→2022) e os municípios mais densamente povoados.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_pct_urbana_uf",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "uf_censo",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`UF`"
+                    },
+                    {
+                      "name": "regiao",
+                      "expression": "`Região`"
+                    },
+                    {
+                      "name": "pct",
+                      "expression": "MEASURE(`Pct Urbana`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Ano` IN (2022)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Grau de urbanização por UF (2022) — % da população em domicílios urbanos",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "uf",
+                  "displayName": "UF",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 27
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "pct"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "pct",
+                  "displayName": "% urbana",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                },
+                "color": {
+                  "fieldName": "regiao",
+                  "displayName": "Região",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table_crescimento_uf",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "crescimento",
+                  "fields": [
+                    {
+                      "name": "territorio",
+                      "expression": "`Território`"
+                    },
+                    {
+                      "name": "pop2010",
+                      "expression": "MEASURE(`População 2010`)"
+                    },
+                    {
+                      "name": "pop2022",
+                      "expression": "MEASURE(`População 2022`)"
+                    },
+                    {
+                      "name": "varabs",
+                      "expression": "MEASURE(`Variação Absoluta`)"
+                    },
+                    {
+                      "name": "varpct",
+                      "expression": "MEASURE(`Variação Percentual`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Nível` IN ('uf')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Crescimento populacional por UF (2010→2022)",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "territorio",
+                    "displayName": "UF"
+                  },
+                  {
+                    "fieldName": "pop2010",
+                    "displayName": "População 2010",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pop2022",
+                    "displayName": "População 2022",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "varabs",
+                    "displayName": "Variação absoluta",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "varpct",
+                    "displayName": "Variação %",
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 4
+                    }
+                  }
+                ]
+              },
+              "displayRowNumbers": false,
+              "rowsPerPage": 27,
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table_top_densidade",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "top_densidade",
+                  "fields": [
+                    {
+                      "name": "nome",
+                      "expression": "`nome_municipio`"
+                    },
+                    {
+                      "name": "uf",
+                      "expression": "`sigla_uf`"
+                    },
+                    {
+                      "name": "area",
+                      "expression": "`area_km2`"
+                    },
+                    {
+                      "name": "populacao",
+                      "expression": "`populacao`"
+                    },
+                    {
+                      "name": "densidade",
+                      "expression": "`densidade_demografica`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Top 10 municípios por densidade demográfica (hab/km²)",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "nome",
+                    "displayName": "Município"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "displayName": "UF"
+                  },
+                  {
+                    "fieldName": "area",
+                    "displayName": "Área (km²)",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "populacao",
+                    "displayName": "População",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "densidade",
+                    "displayName": "Densidade (hab/km²)",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 4
+                    }
+                  }
+                ]
+              },
+              "displayRowNumbers": true,
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Filtros Globais",
+      "layout": [
+        {
+          "widget": {
+            "name": "filtro_regiao",
+            "queries": [
+              {
+                "name": "q_ranking",
+                "query": {
+                  "datasetName": "ranking",
+                  "fields": [
+                    {
+                      "name": "regiao",
+                      "expression": "`nome_regiao`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_uf_censo",
+                "query": {
+                  "datasetName": "uf_censo",
+                  "fields": [
+                    {
+                      "name": "regiao",
+                      "expression": "`Região`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_crescimento",
+                "query": {
+                  "datasetName": "crescimento",
+                  "fields": [
+                    {
+                      "name": "regiao",
+                      "expression": "`Região`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_top_dens",
+                "query": {
+                  "datasetName": "top_densidade",
+                  "fields": [
+                    {
+                      "name": "regiao",
+                      "expression": "`nome_regiao`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Região",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "regiao",
+                    "queryName": "q_ranking",
+                    "displayName": "Região"
+                  },
+                  {
+                    "fieldName": "regiao",
+                    "queryName": "q_uf_censo"
+                  },
+                  {
+                    "fieldName": "regiao",
+                    "queryName": "q_crescimento"
+                  },
+                  {
+                    "fieldName": "regiao",
+                    "queryName": "q_top_dens"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_uf",
+            "queries": [
+              {
+                "name": "q_ranking",
+                "query": {
+                  "datasetName": "ranking",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`sigla_uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_uf_censo",
+                "query": {
+                  "datasetName": "uf_censo",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`UF`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "q_top_dens",
+                "query": {
+                  "datasetName": "top_densidade",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`sigla_uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "UF",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "uf",
+                    "queryName": "q_ranking",
+                    "displayName": "UF"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "queryName": "q_uf_censo"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "queryName": "q_top_dens"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}

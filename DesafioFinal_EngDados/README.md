@@ -2,7 +2,7 @@
 
 ## Pipeline de Dados End-to-End no Databricks — Censo Demográfico IBGE (Arquitetura Medalhão)
 
-**Aluno(a):** nível Pleno &nbsp;|&nbsp; **Ambiente:** Databricks Free Edition (computação Serverless) &nbsp;|&nbsp; **Stack:** Python, PySpark, Spark SQL, Delta Lake, Unity Catalog, Lakeflow Jobs
+**Aluno(a):** nível Pleno &nbsp;|&nbsp; **Ambiente:** Databricks Free Edition (computação Serverless) &nbsp;|&nbsp; **Stack:** Python, PySpark, Spark SQL, Delta Lake, Unity Catalog, Lakeflow Jobs, AI/BI Dashboards
 
 ---
 
@@ -77,6 +77,8 @@ DesafioFinal_EngDados/
 ├── 04_gold.py                 # Modelo estrela (dim/fato) + agregados de alta performance
 ├── 05_analise_negocio.py      # 5 perguntas de negócio respondidas com Spark SQL
 ├── 06_governanca_delta.py     # Time Travel, DESCRIBE HISTORY, OPTIMIZE/ZORDER, VACUUM
+├── Censo Demografico Brasil.lvdash.json   # Dashboard AI/BI publicado sobre a camada Gold
+├── Apresentacao_DesafioFinal_EngDados.pdf # Apresentação em PDF com o resumo da entrega
 ├── README.md                  # este documento
 └── evidencias/
     └── job_config.json       # configuração exportada do Workflow (DAG de tarefas)
@@ -110,11 +112,23 @@ Tabelas e colunas principais documentadas com **comentários no Unity Catalog** 
 1. Importe os notebooks (arquivos `.py` acima) para o Databricks em uma pasta `DesafioFinal_EngDados`;
 2. Ajuste, se necessário, o nome do catálogo na constante `CATALOGO` do notebook `00_config_utils` (padrão `fasttrack3` — o pipeline cria catálogo, esquemas e volume automaticamente);
 3. Execute os notebooks em ordem (00 não executa carga; 01→06), **ou** dispare o Workflow `DesafioFinal_EngDados - Pipeline Medalhao IBGE Censo` (DAG em `evidencias/job_config.json`), informando opcionalmente `uf_filtro` (ex.: `SP`) e `modo_carga` (`incremental` ou `full`);
-4. Acompanhe os resultados nas tabelas `fasttrack3.gold.*` e as respostas de negócio no output da tarefa `analise_negocio`.
+4. Acompanhe os resultados nas tabelas `fasttrack3.gold.*`, as respostas de negócio no output da tarefa `analise_negocio` e a visão executiva no Dashboard AI/BI **Censo Demografico Brasil**.
 
 > Nenhuma credencial é necessária: todas as APIs são públicas. Nenhum segredo está exposto no código.
 
-## 8. Evidências da entrega
+## 8. Dashboard AI/BI (consumo da camada Gold)
+
+O dashboard **Censo Demografico Brasil** (`Censo Demografico Brasil.lvdash.json`) publica a visão executiva da Gold em duas páginas:
+
+- **Panorama Nacional** — KPIs (população 203,1 M; 87,4% urbana; 5.570 municípios; +6,5% 2010→2022), top 10 municípios, população urbana × rural por censo, municípios por faixa populacional e crescimento por região;
+- **Urbanização e UFs** — grau de urbanização por UF em 2022 (colorido por região), crescimento populacional por UF e top 10 municípios por densidade demográfica;
+- **Filtros globais** de Região e UF recortam gráficos e tabelas em todas as páginas.
+
+Os dados são consumidos por 6 datasets (4 *metric views* locais sobre a Gold + 2 SQL), e as consultas de todos os widgets foram validadas com sucesso.
+
+## 9. Evidências da entrega
 
 - `evidencias/job_config.json` — configuração exportada do Workflow (DAG de tarefas e parâmetros);
+- `Censo Demografico Brasil.lvdash.json` — Dashboard AI/BI publicado sobre a camada Gold;
+- `Apresentacao_DesafioFinal_EngDados.pdf` — apresentação resumida da entrega (10 páginas);
 - Execução concluída com sucesso disponível na página do job no workspace Databricks (run completo: ingestão → gold → análise/governança).
